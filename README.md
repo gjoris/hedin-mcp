@@ -49,7 +49,11 @@ Example: used EVs within 50 km of 2800 Mechelen (28 Dec 2026): 83 cars, ten of t
 `heat_pump`, `tow_hitch` and `camera_360` come from the dealer's options list, the site's own
 feature list and the highlights in the title. Each flag has `present` (`true`, `false` or `null`),
 a `status` and the `source` and `text` that decided it. `"not mentioned"` / `null` means
-*unknown*, not *absent*: ask the dealer. A tow hitch can be `fitted`, `prepared` (pre-wiring only),
+*unknown*, not *absent*: ask the dealer. When the listing says nothing about a heat pump, the
+rules in [`models.py`](src/hedin_mcp/models.py) can decide it per model and year: `standard`
+(e.g. Mercedes EQA/EQB/EQC, smart Premium/BRABUS, Toyota, XPENG) or `not fitted` (smart Pro/Pro+,
+firefly), always with the source URL. `heat_pump=true` in `search_cars` accepts `yes` and
+`standard`. A tow hitch can be `fitted`, `prepared` (pre-wiring only),
 `accessory` or `no`; a 360° camera can be `prepared` when only the factory preparation
 ("PREPARATION - SURROUND VIEW SYSTEM") is listed.
 
