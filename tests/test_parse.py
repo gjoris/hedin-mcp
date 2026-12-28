@@ -302,3 +302,15 @@ def test_a_highlight_cut_off_by_the_site_is_marked(stock):
 def test_a_short_title_is_not_marked():
     assert parse.title_tags({"type": "250 | Parkeer Pack"}) == ["Parkeer Pack"]
     assert parse.title_tags({"type": "x" * 260 + " | Navigatie |"}) == ["Navigatie"]
+
+
+@pytest.mark.parametrize("version,fuel,warn", [
+    ("317 CDI PANEL VAN", "Elektrisch", True),
+    ("1.5 TSI Life", "Elektrisch", True),
+    ("Diesel Business", "Elektrisch", True),
+    ("317 CDI PANEL VAN", "Diesel", False),
+    ("250+ AMG Line | Trekhaak", "Elektrisch", False),
+])
+def test_fuel_warning(version, fuel, warn):
+    w = parse.fuel_warning(doc(type=version, fuel=fuel))
+    assert (w is not None) is warn
