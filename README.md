@@ -1,6 +1,7 @@
 # hedin-mcp
 
 [![tests](https://github.com/gjoris/hedin-mcp/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/gjoris/hedin-mcp/actions/workflows/tests.yml?query=branch%3Amain)
+[![live canary](https://github.com/gjoris/hedin-mcp/actions/workflows/canary.yml/badge.svg)](https://github.com/gjoris/hedin-mcp/actions/workflows/canary.yml)
 [![coverage](https://img.shields.io/badge/coverage-100%25%20lines%20%2B%20branches-brightgreen)](https://github.com/gjoris/hedin-mcp/blob/main/pyproject.toml)
 [![release](https://img.shields.io/github/v/release/gjoris/hedin-mcp)](https://github.com/gjoris/hedin-mcp/releases/latest)
 [![python](https://img.shields.io/badge/python-%E2%89%A53.12-blue)](https://github.com/gjoris/hedin-mcp/blob/main/pyproject.toml)
@@ -103,7 +104,11 @@ Other MCP clients: run `uv run --directory /path/to/hedin-mcp hedin-mcp` over st
 ```bash
 uv run pytest                          # unit + BDD tests, 100% line and branch coverage gate
 uv run python scripts/smoke_stdio.py   # live: used EVs near a postcode (default 2800) over stdio
+uv run python scripts/canary.py        # live: structure check, independent of the stock
 ```
+
+CI runs the tests on every push and pull request. The canary runs every Monday in GitHub
+Actions and opens an issue ("Live canary failed") when the site's structure changed.
 
 ## Fragile points
 
