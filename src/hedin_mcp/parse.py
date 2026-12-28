@@ -161,8 +161,16 @@ def heat_pump(doc: dict[str, Any]) -> dict[str, Any]:
             return _flag("no", False, source, t)
         if _HP_RE.search(t):
             return _flag("yes", True, source, t)
-    note = "not in the dealer's options list; ask the dealer" if str(doc.get("fuel")).lower() == "elektrisch" else None
-    return _flag("not mentioned", None, note=note)
+    if str(doc.get("fuel")).lower() != "elektrisch":
+        return _flag("not mentioned", None)
+    rule = models.heat_pump_rule(doc)
+    if rule and rule.status == "standard":
+        return _flag("standard", True, "model rule: " + rule.source,
+                     note="not in the options list, but standard on this model and year")
+    if rule:
+        return _flag("not fitted", False, "model rule: " + rule.source,
+                     note="this trim has no heat pump as standard; ask the dealer whether one was added")
+    return _flag("not mentioned", None, note="not in the dealer's options list; ask the dealer")
 
 
 def tow_hitch(doc: dict[str, Any]) -> dict[str, Any]:

@@ -151,7 +151,7 @@ async def search_all(params: dict[str, str]) -> tuple[list[dict[str, Any]], int,
 
 
 def _wants(flag: str, want: str) -> bool:
-    return flag in {"yes": ("yes",), "fitted": ("fitted", "accessory")}[want]
+    return flag in {"yes": ("yes",), "heat_pump": ("yes", "standard"), "fitted": ("fitted", "accessory")}[want]
 
 
 # -------------------------------------------------------------------- tools
@@ -196,7 +196,7 @@ async def search_cars(
         radius_km: only cars at a Hedin site within this straight-line distance (needs postcode).
         include_central_stock: with a radius, also return central-stock cars that have no site
             ("op afroep beschikbaar", delivered to a site of your choice); default true.
-        heat_pump: only cars whose options list mentions a heat pump.
+        heat_pump: only cars whose listing mentions a heat pump or whose model has one as standard.
         tow_hitch: only cars with a fitted tow hitch (or one listed as an accessory).
         camera_360: only cars whose options list mentions a 360° camera.
         include_reserved: also return reserved cars (default true; they are marked).
@@ -239,7 +239,7 @@ async def search_cars(
         seen.add(c["id"])
         if not include_reserved and c["availability"]["reserved"]:
             continue
-        if heat_pump and not _wants(c["heat_pump"], "yes"):
+        if heat_pump and not _wants(c["heat_pump"], "heat_pump"):
             continue
         if tow_hitch and not _wants(c["tow_hitch"], "fitted"):
             continue
