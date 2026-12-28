@@ -17,6 +17,8 @@ from .fetch import Fetcher, FetchError
 PER_PAGE = 250  # Typesense's maximum
 MAX_PAGES = int(os.environ.get("HEDIN_MAX_PAGES", "10"))
 CONFIG_TTL_S = 24 * 3600
+CONTACT_TTL_S = 7 * 24 * 3600
+CONTACT_TRIES = 3
 
 FUELS = {
     "elektrisch": "Elektrisch", "electric": "Elektrisch", "ev": "Elektrisch", "bev": "Elektrisch",
@@ -319,17 +321,38 @@ async def get_car(car: str) -> dict[str, Any]:
     return out
 
 
+async def site_contact(urls: list[str]) -> dict[str, Any]:
+    """Address and phone of a site from the first of its car pages that can be read."""
+    error = "no car page"
+    for url in urls[:CONTACT_TRIES]:
+        try:
+            page = parse.parse_detail(await fetcher.get_text(url, ttl=CONTACT_TTL_S))
+        except FetchError as e:
+            error = str(e)
+            continue
+        if page.get("address"):
+            out = {k: page[k] for k in ("address", "postcode", "phone") if page.get(k)}
+            hit = geo.lookup(page["postcode"]) if page.get("postcode") else None
+            if hit:
+                out["lat"], out["lon"] = hit[1], hit[2]
+            return out
+        error = "the car page has no location"
+    return {"contact_note": f"the site's car pages could not be read ({error})"}
+
+
 @server.tool(annotations=READ_ONLY)
-async def list_dealers(condition: str | None = "all", fuel: str | None = None) -> dict[str, Any]:
+async def list_dealers(condition: str | None = "all", fuel: str | None = None, with_contact: bool = False) -> dict[str, Any]:
     """The Hedin sites that have cars in stock, with place, approximate coordinates and car counts.
 
     Args:
         condition: "all" (default), "used" or "new".
         fuel: only count cars with this fuel ("elektrisch", "benzine", ...).
+        with_contact: also read one car page per site for its address and phone (about 1 s per
+            site the first time; cached for a week).
     """
     cond = _choice(condition, CONDITIONS, "condition")
     fuel_v = _choice(fuel, FUELS, "fuel")
-    params = {"q": "*", "include_fields": "code,state,fuel,attributes.vestiging,attributes.plaatsnaam"}
+    params = {"q": "*", "include_fields": "code,state,fuel,url,attributes.vestiging,attributes.plaatsnaam"}
     filt = build_filter(cond, fuel_v, None, None, None, None, None, None)
     if filt:
         params["filter_by"] = filt
@@ -338,6 +361,7 @@ async def list_dealers(condition: str | None = "all", fuel: str | None = None) -
     except FetchError as e:
         raise ValueError(str(e)) from None
     sites: dict[str, dict[str, Any]] = {}
+    urls: dict[str, list[str]] = {}
     for d in docs:
         loc = parse.location(d)
         name = loc["dealer"] or "(unknown)"
@@ -345,11 +369,18 @@ async def list_dealers(condition: str | None = "all", fuel: str | None = None) -
         s["cars"] += 1
         s["used" if d.get("state") == "Occasion" else "new"] += 1
         s["electric"] += d.get("fuel") == "Elektrisch"
+        url = parse.doc_url(d)
+        if url and not loc["central_stock"]:
+            urls.setdefault(name, []).append(url)
+    if with_contact:
+        for name, s in sites.items():
+            if not s["central_stock"]:
+                s.update(await site_contact(urls.get(name, [])))
     out: dict[str, Any] = {
         "count": len(sites),
         "cars": len(docs),
         "dealers": sorted(sites.values(), key=lambda s: -s["cars"]),
-        "note": "addresses and phone numbers are on each car's page (get_car)",
+        "note": "address and phone: with_contact=true, or on each car's page (get_car)",
     }
     if truncated:
         out["truncated"] = f"counted {len(docs)} of {found} cars"
