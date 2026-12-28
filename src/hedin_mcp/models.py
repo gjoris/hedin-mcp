@@ -140,7 +140,7 @@ HEAT_PUMPS = [
     HeatPump("mercedes-benz", r"^eqb\b", "standard", MB_EQB_PRESS, 0, 2023),
     HeatPump("mercedes-benz", r"^eqb\b", "standard", MB_EQB_FL, 2024),
     HeatPump("mercedes-benz", r"^eqc\b", "standard", MB_EQC_ADAC),
-    HeatPump("mercedes-benz", r"^cla (200|250\+|350)\b", "standard", MB_CLA, 2025),
+    HeatPump("mercedes-benz", r"^cla (200|250\+|350)(?!\w)", "standard", MB_CLA, 2025),
     HeatPump("mercedes-benz", r"^glc 400 4matic", "standard", MB_GLC, 2025),
     HeatPump("mercedes-benz", r"^glb\b", "standard", MB_GLB, 2026),
     HeatPump("mercedes-benz", r"^eqe\b.*\bsuv\b|^eqe suv\b", "standard", MB_EQE_SUV_US),
