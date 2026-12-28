@@ -53,6 +53,16 @@ a `status` and the `source` and `text` that decided it. `"not mentioned"` / `nul
 `accessory` or `no`; a 360° camera can be `prepared` when only the factory preparation
 ("PREPARATION - SURROUND VIEW SYSTEM") is listed.
 
+### Battery
+
+`battery.capacity_kwh` comes from the title or options ("66 kWh") when the dealer wrote it.
+Otherwise a small rules table in [`models.py`](src/hedin_mcp/models.py) fills it per model,
+version and year (EQA, EQB, EQC, electric CLA, GLB 250+, GLC 400, EQE SUV, smart #1/#3/#5,
+firefly, bZ4X, BYD Seal, Lotus), with `capacity_kind` (`usable` or `gross`) and the source URL
+in `capacity_source`. Each rule cites a price list, spec sheet or press release (Belgian where
+one was found). `state_of_health_pct` and `wltp_range_km` come from the site and are `null` when
+the dealer left them at 0.
+
 ### Locations and distance
 
 Each car has a place (`plaatsnaam`) and a site name. The distance is the straight-line distance
