@@ -31,6 +31,13 @@ CONDITIONS = {
     "all": None, "any": None, "both": None,
 }
 
+VEHICLE_TYPES: dict[str, list[str] | None] = {
+    "car": ["Auto"], "cars": ["Auto"], "auto": ["Auto"], "personenwagen": ["Auto"],
+    "commercial": ["Bedrijf", "Vrachtwagen"], "van": ["Bedrijf"], "vans": ["Bedrijf"],
+    "bedrijf": ["Bedrijf"], "bedrijfswagen": ["Bedrijf"], "truck": ["Vrachtwagen"], "vrachtwagen": ["Vrachtwagen"],
+    "all": None, "any": None,
+}
+
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True)
 
 fetcher = Fetcher()
@@ -74,6 +81,7 @@ def build_filter(
     year_min: int | None,
     year_max: int | None,
     km_max: int | None,
+    vehicle_types: list[str] | None = None,
 ) -> str:
     clauses = []
     if condition:
@@ -92,6 +100,9 @@ def build_filter(
     ):
         if v is not None:
             clauses.append(f"{field}:{op}{int(v)}")
+    if vehicle_types:
+        values = ",".join(_quote(v) for v in vehicle_types)
+        clauses.append(f"attributes.voertuigsoort:={values if len(vehicle_types) == 1 else '[' + values + ']'}")
     return " && ".join(clauses)
 
 
@@ -154,6 +165,7 @@ async def search_cars(
     year_min: int | None = None,
     year_max: int | None = None,
     km_max: int | None = None,
+    vehicle_type: str | None = "car",
     postcode: str | None = None,
     radius_km: float | None = None,
     include_central_stock: bool = True,
@@ -176,6 +188,8 @@ async def search_cars(
         year_min: minimum construction year.
         year_max: maximum construction year.
         km_max: maximum odometer reading.
+        vehicle_type: "car" (default, passenger cars), "commercial" (vans and trucks), "van",
+            "truck" or "all".
         postcode: Belgian 4-digit postcode; adds distance_km per car and sorts by it.
         radius_km: only cars at a Hedin site within this straight-line distance (needs postcode).
         include_central_stock: with a radius, also return central-stock cars that have no site
@@ -188,6 +202,9 @@ async def search_cars(
     """
     cond = _choice(condition, CONDITIONS, "condition")
     fuel_v = _choice(fuel, FUELS, "fuel")
+    vtype = (vehicle_type or "all").strip().lower() or "all"
+    if vtype not in VEHICLE_TYPES:
+        raise ValueError(f"unknown vehicle_type {vehicle_type!r}; use car, commercial, van, truck or all")
     if radius_km is not None and not postcode:
         raise ValueError("radius_km needs a postcode")
     origin = None
@@ -198,7 +215,7 @@ async def search_cars(
     limit = max(1, min(int(limit), 500))
 
     params = {"q": "*"}
-    filt = build_filter(cond, fuel_v, brand, price_min, price_max, year_min, year_max, km_max)
+    filt = build_filter(cond, fuel_v, brand, price_min, price_max, year_min, year_max, km_max, VEHICLE_TYPES[vtype])
     if filt:
         params["filter_by"] = filt
     if model and model.strip():
