@@ -82,6 +82,9 @@ def build_filter(
         clauses.append(f"fuel:={_quote(fuel)}")
     if brand and brand.strip():
         clauses.append(f"brand:={_quote(brand.strip())}")
+    if price_min is not None or price_max is not None:
+        # cars with price 0 are "price on request"; they must not look cheap
+        price_min = max(int(price_min or 0), 1)
     for field, op, v in (
         ("price", ">=", price_min), ("price", "<=", price_max),
         ("attributes.bouwjaar", ">=", year_min), ("attributes.bouwjaar", "<=", year_max),
@@ -168,7 +171,8 @@ async def search_cars(
         model: e.g. "EQA", "EQB 250", "#1", "bZ4X", "G6"; every word must be in the model or version.
         fuel: "elektrisch", "benzine", "diesel", "hybride" or "overig".
         price_min: minimum price in EUR incl. VAT.
-        price_max: maximum price in EUR incl. VAT.
+        price_max: maximum price in EUR incl. VAT. With a price filter, cars without a price
+            ("price on request") are left out.
         year_min: minimum construction year.
         year_max: maximum construction year.
         km_max: maximum odometer reading.
