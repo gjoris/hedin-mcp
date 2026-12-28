@@ -1,6 +1,6 @@
 [project]
 name = "hedin-mcp"
-version = "0.1.0"
+version = "1.0.0"
 description = "Read-only MCP server for the new and used car stock of Hedin Automotive Belgium"
 readme = "README.md"
 requires-python = ">=3.12"
