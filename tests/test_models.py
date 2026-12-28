@@ -81,6 +81,8 @@ def test_rules_only_apply_to_electric_cars():
         ("Mercedes-Benz", "EQB", "250+ Luxury Line", 2025, "standard"),
         ("Mercedes-Benz", "EQC", "400 4MATIC", 2020, "standard"),
         ("Mercedes-Benz", "CLA", "200 BUSINESS LINE ELECTRIC", 2026, "standard"),
+        ("Mercedes-Benz", "CLA", "250+ SHOOTING BRAKE AMG LINE ELECTRIC", 2026, "standard"),
+        ("XPENG", "P7+", "BEV 75KWH Performance AWD", 2026, "standard"),
         ("Mercedes-Benz", "EQE", "350+ Berline AMG Line", 2024, "standard"),
         ("Mercedes-Benz", "eSprinter", "320 PANEL VAN L2 RWD PRO", 2024, "standard"),
         ("Smart", "#1", "BEV 66kWh Brabus", 2024, "standard"),
@@ -137,3 +139,4 @@ def test_listing_text_wins_over_a_heat_pump_rule():
 def test_heat_pump_rules_only_apply_to_electric_cars():
     f = parse.heat_pump(ev("Mercedes-Benz", "CLA", "200 Coupé Business Line", 2026, fuel="Benzine"))
     assert f["status"] == "not mentioned"
+
