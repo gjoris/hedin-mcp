@@ -271,11 +271,26 @@ def reservation(doc: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+_COMBUSTION = re.compile(
+    r"\b(cdi|tdi|hdi|bluehdi|dci|crdi|tsi|tfsi|d-4d|ecoboost|diesel|benzine|petrol)\b", re.I
+)
+
+
+def fuel_warning(doc: dict[str, Any]) -> str | None:
+    """A note when the fuel says electric but the version names a combustion engine."""
+    if str(doc.get("fuel")).lower() != "elektrisch":
+        return None
+    m = _COMBUSTION.search(str(doc.get("type") or "").split("|")[0])
+    if not m:
+        return None
+    return f"listed as electric, but the version says {m.group(0)!r}: probably a combustion engine"
+
+
 def summary(doc: dict[str, Any]) -> dict[str, Any]:
     a = _attrs(doc)
     tags = title_tags(doc)
     version = str(doc.get("type") or "").split("|")[0].strip() or None
-    return {
+    out: dict[str, Any] = {
         "id": str(doc.get("code") or ""),
         "title": " ".join(x for x in (doc.get("brand"), doc.get("model"), version) if x),
         "brand": doc.get("brand"),
@@ -302,6 +317,10 @@ def summary(doc: dict[str, Any]) -> dict[str, Any]:
         "url": doc_url(doc),
         "image": doc.get("image_url"),
     }
+    warning = fuel_warning(doc)
+    if warning:
+        out["fuel_warning"] = warning
+    return out
 
 
 def doc_url(doc: dict[str, Any]) -> str | None:
