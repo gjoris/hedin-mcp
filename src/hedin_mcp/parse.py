@@ -12,7 +12,8 @@ import re
 from datetime import datetime
 from typing import Any
 
-from . import geo
+from . import geo, models
+from .util import norm
 
 SITE = "https://www.hedinautomotive.be"
 OVERVIEW_URL = SITE + "/nl/tweedehandswagens"
@@ -34,14 +35,6 @@ VEHICLE_TYPES = {"Auto": "car", "Bedrijf": "commercial", "Vrachtwagen": "commerc
 
 
 # ----------------------------------------------------------------- helpers
-
-def norm(s: Any) -> str:
-    """Lower case, accents and punctuation folded to spaces (keeps '#' and '+')."""
-    t = str(s or "").lower()
-    for a, b in (("é", "e"), ("è", "e"), ("ë", "e"), ("ê", "e"), ("ä", "a"), ("à", "a"), ("ö", "o"), ("ü", "u"), ("ï", "i")):
-        t = t.replace(a, b)
-    return " ".join(re.sub(r"[^a-z0-9#+]+", " ", t).split())
-
 
 def _text(fragment: str) -> str:
     return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", fragment)).split())
@@ -218,6 +211,11 @@ def battery(doc: dict[str, Any]) -> dict[str, Any]:
             if 10 <= v <= 200:
                 kwh, source = (int(v) if v.is_integer() else v), src
                 break
+    kind = None
+    if kwh is None and str(doc.get("fuel")).lower() == "elektrisch":
+        rule = models.battery_rule(doc)
+        if rule:
+            kwh, kind, source = rule.kwh, rule.kind, "model rule: " + rule.source
     out: dict[str, Any] = {
         "capacity_kwh": kwh,
         "state_of_health_pct": _positive(a.get("accu_conditie")),
@@ -225,6 +223,8 @@ def battery(doc: dict[str, Any]) -> dict[str, Any]:
         "fast_charging": {"Ja": True, "Nee": False}.get(str(a.get("geschikt_voor_snelladen"))),
         "charge_power_kw": _positive(a.get("accu_laadvermogen")),
     }
+    if kind:
+        out["capacity_kind"] = kind
     if source:
         out["capacity_source"] = source
     return out
