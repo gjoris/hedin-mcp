@@ -302,3 +302,51 @@ def test_custom_ttl(monkeypatch, sleeps):
     asyncio.run(f.get_text(B + "/t", ttl=10_000))
     asyncio.run(f.get_text(B + "/t"))
     assert len(hits) == 2
+
+
+# ------------------------------------------------------------------ retries
+
+def flaky(*responses):
+    hits = []
+
+    def handler(req):
+        r = responses[len(hits)]
+        hits.append(1)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+    return hits, handler
+
+
+def test_a_network_error_is_retried_once(sleeps):
+    hits, handler = flaky(httpx.ReadError(""), httpx.Response(200, text="ok"))
+    assert asyncio.run(make(handler).get_text(B + "/r")) == "ok"
+    assert len(hits) == 2 and fetch.RETRY_WAIT_S in sleeps
+
+
+def test_a_server_error_is_retried_once(sleeps):
+    hits, handler = flaky(httpx.Response(503), httpx.Response(200, text="ok"))
+    assert asyncio.run(make(handler).get_text(B + "/r")) == "ok"
+    assert len(hits) == 2
+
+
+def test_a_second_failure_is_an_error(sleeps):
+    hits, handler = flaky(httpx.Response(502), httpx.Response(502))
+    with pytest.raises(FetchError, match="HTTP 502"):
+        asyncio.run(make(handler).get_text(B + "/r"))
+    assert len(hits) == 2
+
+
+@pytest.mark.parametrize("status", [404, 401, 403, 418, 429])
+def test_client_errors_are_not_retried(status, sleeps):
+    hits, handler = flaky(httpx.Response(status), httpx.Response(200))
+    with pytest.raises(FetchError):
+        asyncio.run(make(handler).get_text(B + "/r"))
+    assert len(hits) == 1
+
+
+def test_network_error_message_names_the_error_type(sleeps):
+    hits, handler = flaky(httpx.ReadError(""), httpx.ReadError(""))
+    with pytest.raises(FetchError, match="ReadError"):
+        asyncio.run(make(handler).get_text(B + "/r"))
