@@ -122,6 +122,11 @@ def list_dealers(ctx):
     ctx["result"] = asyncio.run(server.list_dealers())
 
 
+@when("I list the dealers with contact details")
+def list_dealers_contact(ctx):
+    ctx["result"] = asyncio.run(server.list_dealers(with_contact=True))
+
+
 @when(parsers.parse('I list the dealers with fuel "{fuel}"'))
 def list_dealers_fuel(ctx, fuel):
     ctx["result"] = asyncio.run(server.list_dealers(fuel=fuel))
@@ -356,3 +361,39 @@ def central_listed(ctx):
 @then("every dealer has only electric cars")
 def only_ev(ctx):
     assert all(d["cars"] == d["electric"] for d in ctx["result"]["dealers"])
+
+
+def _dealer(ctx, name):
+    return next(d for d in ctx["result"]["dealers"] if d["dealer"] == name)
+
+
+def _page_requests(site):
+    return [u for u, _, _ in site.requests if "/p/" in u]
+
+
+@then(parsers.parse('"{name}" is at "{address}", phone "{phone}"'))
+def dealer_at(ctx, name, address, phone):
+    d = _dealer(ctx, name)
+    assert (d["address"], d["phone"]) == (address, phone) and d["lat"] and d["postcode"] == address.split(", ")[-1][:4]
+
+
+@then(parsers.parse('"{name}" has a contact note'))
+def dealer_note(ctx, name):
+    d = _dealer(ctx, name)
+    assert "address" not in d and "could not be read" in d["contact_note"]
+
+
+@then("no car page was read for the central stock")
+def no_central_page(site):
+    assert not any("/p/37368508/" in u for u in _page_requests(site))
+
+
+@then(parsers.parse("at most {n:d} car pages were read for one site"))
+def at_most_pages(site, n):
+    lier = [u for u in _page_requests(site) if u.split("/p/")[1].split("/")[0] in ("34707406", "76843645", "10183020")]
+    assert 0 < len(lier) <= n
+
+
+@then("no car page was read")
+def no_pages(site):
+    assert _page_requests(site) == []

@@ -8,6 +8,18 @@ Feature: List the Hedin sites
     And the dealers are sorted by number of cars
     And the central stock is listed without coordinates
 
+  Scenario: Address and phone of every site, read from one car page per site
+    When I list the dealers with contact details
+    Then "Mercedes-Benz Hedin Automotive Sint-Niklaas" is at "Industriepark-Noord 2, 9100 Sint-Niklaas", phone "+32 3 777 99 99"
+    And "XPENG Hedin Automotive Maldegem" is at "Aalterbaan 203, 9990 Maldegem", phone "+32 50 89 83 30"
+    And "Mercedes-Benz Hedin Automotive Lier" has a contact note
+    And no car page was read for the central stock
+    And at most 3 car pages were read for one site
+
+  Scenario: Without contact details no car page is read
+    When I list the dealers
+    Then no car page was read
+
   Scenario: Only electric cars are counted
     When I list the dealers with fuel "elektrisch"
     Then the site was asked to filter "fuel:=`Elektrisch`"
