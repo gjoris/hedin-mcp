@@ -119,6 +119,29 @@ def test_too_large(monkeypatch, sleeps):
         asyncio.run(make(lambda req: httpx.Response(200, text="abcdef")).get_text(B + "/big"))
 
 
+def test_too_large_by_content_length(monkeypatch, sleeps):
+    monkeypatch.setattr(fetch, "MAX_BYTES", 3)
+    resp = lambda req: httpx.Response(200, headers={"content-length": "999"}, content=b"ab")
+    with pytest.raises(FetchError, match="too large"):
+        asyncio.run(make(resp).get_text(B + "/big"))
+
+
+def test_too_large_while_streaming(monkeypatch, sleeps):
+    monkeypatch.setattr(fetch, "MAX_BYTES", 3)
+
+    async def chunks():
+        for c in (b"ab", b"cd", b"ef"):
+            yield c
+
+    with pytest.raises(FetchError, match="too large"):
+        asyncio.run(make(lambda req: httpx.Response(200, content=chunks())).get_text(B + "/big"))
+
+
+def test_decodes_with_the_declared_charset(sleeps):
+    resp = lambda req: httpx.Response(200, headers={"content-type": "text/html; charset=latin-1"}, content="é".encode("latin-1"))
+    assert asyncio.run(make(resp).get_text(B + "/l")) == "é"
+
+
 def test_network_error(sleeps):
     def handler(req):
         raise httpx.ConnectError("boom")
