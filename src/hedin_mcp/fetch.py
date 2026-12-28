@@ -161,17 +161,26 @@ class Fetcher:
         if wait > 0:
             await asyncio.sleep(wait)
         try:
-            resp = await self._get_client().get(url, headers=headers)
+            async with self._get_client().stream("GET", url, headers=headers) as resp:
+                status = resp.status_code
+                body = bytearray()
+                if status == 200:
+                    declared = resp.headers.get("content-length", "")
+                    if declared.isdigit() and int(declared) > MAX_BYTES:
+                        raise FetchError(f"response too large for {key}")
+                    async for chunk in resp.aiter_bytes():
+                        body += chunk
+                        if len(body) > MAX_BYTES:
+                            raise FetchError(f"response too large for {key}")
+                    encoding = resp.encoding or "utf-8"
         except httpx.HTTPError as e:
             raise FetchError(f"network error for {key}: {e}") from None
         finally:
             self._last = time.monotonic()
-        if resp.status_code in (404, 410):
+        if status in (404, 410):
             raise FetchError(f"not found: {key}")
-        if resp.status_code in (401, 403, 429):
-            raise FetchError(f"HTTP {resp.status_code} for {key}: the site is rate-limiting, blocking or rotated its key")
-        if resp.status_code != 200:
-            raise FetchError(f"HTTP {resp.status_code} for {key}")
-        if len(resp.content) > MAX_BYTES:
-            raise FetchError(f"response too large for {key}")
-        return resp.text
+        if status in (401, 403, 429):
+            raise FetchError(f"HTTP {status} for {key}: the site is rate-limiting, blocking or rotated its key")
+        if status != 200:
+            raise FetchError(f"HTTP {status} for {key}")
+        return bytes(body).decode(encoding, errors="replace")
