@@ -16,8 +16,16 @@ Feature: Search the Hedin stock
 
   Scenario: Price, year and mileage filters are pushed to the site
     When I search with fuel=ev, price_max=35000, year_min=2021, km_max=80000
-    Then the site was asked to filter "state:=`Occasion` && fuel:=`Elektrisch` && price:<=35000 && attributes.bouwjaar:>=2021 && attributes.tellerstand:<=80000"
+    Then the site was asked to filter "state:=`Occasion` && fuel:=`Elektrisch` && price:>=1 && price:<=35000 && attributes.bouwjaar:>=2021 && attributes.tellerstand:<=80000"
     And every car costs at most 35000 euro, is from 2021 or later and has at most 80000 km
+
+  Scenario: Cars without a price are left out of a price search
+    Given car "79797834" has no price
+    When I search with fuel=elektrisch, price_max=35000
+    Then "79797834" is not in the results
+    And the site was asked to filter "state:=`Occasion` && fuel:=`Elektrisch` && price:>=1 && price:<=35000"
+    When I search with fuel=elektrisch
+    Then "79797834" is in the results without a price
 
   Scenario: New cars and all cars
     When I search with condition=new
