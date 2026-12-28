@@ -41,9 +41,9 @@ matches "EQA 250+" and `#3` matches "#3 Pro"). Radius and equipment filters are 
 locally. A few cars have no price ("price on request", `price_eur: null`); a price filter leaves
 them out.
 
-Example: used EVs within 50 km of 2800 Mechelen (28 Dec 2026): 83 cars, ten of them under
+Example: used EVs within 50 km of 2800 Mechelen (28 Dec 2026): 81 cars, nine of them under
 € 35,000, e.g. a Mercedes-Benz EQC 400 4MATIC AMG Line (2020, 81,869 km, heat pump, 360° camera,
-"2 jaar Certified garantie") at Hedin Lier for € 32,990.
+80 kWh usable, "2 jaar Certified garantie") at Hedin Lier for € 32,990.
 
 ### Equipment flags
 
