@@ -227,6 +227,11 @@ def not_in(ctx, car):
     assert car not in _ids(ctx)
 
 
+@then("every car has a heat pump in its listing or as standard")
+def every_heat_pump(ctx):
+    assert _cars(ctx) and all(c["heat_pump"] in ("yes", "standard") for c in _cars(ctx))
+
+
 @then(parsers.parse('every car has {flag} "{status}"'))
 def every_flag(ctx, flag, status):
     assert _cars(ctx) and all(c[flag] == status for c in _cars(ctx))

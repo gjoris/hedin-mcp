@@ -29,7 +29,7 @@ Feature: Details of one car
     When I ask for car "79797834"
     Then the car's page was not read
     And the page note mentions "could not be read"
-    And the heat pump is "not mentioned"
+    And the heat pump is "standard"
 
   Scenario: A sold car is reported as not found
     When I ask for car "12345678" expecting an error

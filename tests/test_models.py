@@ -72,3 +72,68 @@ def test_a_rule_fills_a_missing_capacity():
 def test_rules_only_apply_to_electric_cars():
     doc = ev("Mercedes-Benz", "GLC", "400 4MATIC AMG Line", 2026, fuel="Hybride")
     assert parse.battery(doc)["capacity_kwh"] is None
+
+
+@pytest.mark.parametrize(
+    "brand,model,version,year,status",
+    [
+        ("Mercedes-Benz", "EQA", "250 AMG Line", 2021, "standard"),
+        ("Mercedes-Benz", "EQB", "250+ Luxury Line", 2025, "standard"),
+        ("Mercedes-Benz", "EQC", "400 4MATIC", 2020, "standard"),
+        ("Mercedes-Benz", "CLA", "200 BUSINESS LINE ELECTRIC", 2026, "standard"),
+        ("Mercedes-Benz", "EQE", "350+ Berline AMG Line", 2024, "standard"),
+        ("Mercedes-Benz", "eSprinter", "320 PANEL VAN L2 RWD PRO", 2024, "standard"),
+        ("Smart", "#1", "BEV 66kWh Brabus", 2024, "standard"),
+        ("Smart", "#3", "BEV 66KWH Premium", 2025, "standard"),
+        ("Smart", "#1", "BEV 66KWH PRO+", 2024, "not fitted"),
+        ("Smart", "#3 Pro", "BEV 66KWH BEV 66KWH PRO+", 2024, "not fitted"),
+        ("Smart", "#5", "Pro+", 2025, "not fitted"),
+        ("firefly", "firefly", "Comfort BEV 41kWh Comfort", 2025, "not fitted"),
+        ("Toyota", "bZ4X", "Style", 2023, "standard"),
+        ("Toyota", "Urban Cruiser", "61 kWh 2WD Executive", 2026, "standard"),
+        ("Toyota", "C-HR+", "Business", 2025, "standard"),
+        ("XPENG", "G6", "Performance", 2024, "standard"),
+        ("NIO", "ET5 Touring", "Long Range 100kWh", 2025, "standard"),
+        ("BYD", "SEAL", "Excellence-AWD", 2024, "standard"),
+        ("Lotus", "Eletre", "EDS 450 S 4WD", 2024, "standard"),
+    ],
+)
+def test_heat_pump_rules(brand, model, version, year, status):
+    r = models.heat_pump_rule(ev(brand, model, version, year))
+    assert r is not None and r.status == status and r.source.startswith("http")
+
+
+@pytest.mark.parametrize(
+    "brand,model,version,year",
+    [
+        ("Mercedes-Benz", "EQE", "350+ Berline AMG Line", 2022),  # before 2024 unknown
+        ("Mercedes-Benz", "EQS", "580 4MATIC Berline", 2021),
+        ("Mercedes-Benz", "Sprinter", "eSprinter L2 FWD 47kWh", 2022),
+        ("Smart", "#1", "BEV 66KWH LAUNCH EDITION", 2024),
+        ("NIO", "EL8", "Long Range", 2025),
+        ("Lexus", "RZ", "350e Executive Line", 2025),
+    ],
+)
+def test_no_heat_pump_rule(brand, model, version, year):
+    assert models.heat_pump_rule(ev(brand, model, version, year)) is None
+
+
+def test_heat_pump_flag_from_a_standard_rule():
+    f = parse.heat_pump(ev("Mercedes-Benz", "EQA", "250 AMG Line", 2021))
+    assert f["present"] is True and f["status"] == "standard"
+    assert f["source"].startswith("model rule: https://")
+
+
+def test_heat_pump_flag_from_a_not_fitted_rule():
+    f = parse.heat_pump(ev("firefly", "firefly", "Select", 2025))
+    assert f["present"] is False and f["status"] == "not fitted" and "ask the dealer" in f["note"]
+
+
+def test_listing_text_wins_over_a_heat_pump_rule():
+    f = parse.heat_pump(ev("Smart", "#1", "BEV 66KWH PRO+", 2024, options=["Warmtepomp"]))
+    assert f["status"] == "yes" and f["source"] == "options list"
+
+
+def test_heat_pump_rules_only_apply_to_electric_cars():
+    f = parse.heat_pump(ev("Mercedes-Benz", "CLA", "200 Coupé Business Line", 2026, fuel="Benzine"))
+    assert f["status"] == "not mentioned"

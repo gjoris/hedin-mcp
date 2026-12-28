@@ -66,7 +66,8 @@ Feature: Search the Hedin stock
 
   Scenario: Equipment filters
     When I search with fuel=elektrisch, heat_pump=true
-    Then every car has heat_pump "yes"
+    Then every car has a heat pump in its listing or as standard
+    And "79797834" is in the results
     When I search with condition=all, tow_hitch=true
     Then every car has tow_hitch "fitted"
     When I search with condition=all, camera_360=true
