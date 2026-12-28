@@ -28,6 +28,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "collections": {"vehicles": "hedinautomotive_nl_vehicles_be"},
 }
 
+TITLE_LIMIT = 250
 STATES = {"Occasion": "used", "Nieuw": "new"}
 VEHICLE_TYPES = {"Auto": "car", "Bedrijf": "commercial", "Vrachtwagen": "commercial"}
 
@@ -78,9 +79,14 @@ def _strings(v: Any) -> list[str]:
 
 def title_tags(doc: dict[str, Any]) -> list[str]:
     """The " | "-separated highlights the dealer added to the title."""
-    raw = f"{doc.get('type') or ''} | {_attrs(doc).get('toevoeging') or ''}"
+    version = str(doc.get("type") or "")
+    raw = f"{version} | {_attrs(doc).get('toevoeging') or ''}"
     parts = [p.strip() for p in raw.split("|")]
-    return list(dict.fromkeys(p for p in parts[1:] if p))
+    tags = list(dict.fromkeys(p for p in parts[1:] if p))
+    # the site cuts the version text at 255 characters, mid-word
+    if tags and len(version) >= TITLE_LIMIT and not version.rstrip().endswith("|"):
+        tags[-1] += "…"
+    return tags
 
 
 # ---------------------------------------------------------- overview config
