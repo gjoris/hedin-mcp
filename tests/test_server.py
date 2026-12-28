@@ -77,3 +77,32 @@ def test_main_runs_stdio_server_and_quiets_httpx(monkeypatch):
     server.main()
     assert ran == [True]
     assert logging.getLogger("httpx").level == logging.WARNING
+
+
+class Pages:
+    def __init__(self, *pages):
+        self.pages = list(pages)
+        self.urls = []
+
+    async def get_text(self, url, params=None, headers=None, ttl=None):
+        self.urls.append(url)
+        return self.pages.pop(0)
+
+
+LOC = '<div id="vehicle-location"><span class="h5">Locatie</span><p class="mb-1">X</p><p class="mb-3">{}</p></div>'
+
+
+def test_site_contact_skips_pages_without_a_location(monkeypatch):
+    p = Pages("<html></html>", LOC.format("Straat 1, 2500 Lier"))
+    monkeypatch.setattr(server, "fetcher", p)
+    c = asyncio.run(server.site_contact(["https://www.hedinautomotive.be/a", "https://www.hedinautomotive.be/b"]))
+    assert c["address"] == "Straat 1, 2500 Lier" and c["lat"] and len(p.urls) == 2
+
+
+def test_site_contact_without_a_known_postcode(monkeypatch):
+    monkeypatch.setattr(server, "fetcher", Pages(LOC.format("Ergens"), "<html></html>"))
+    c = asyncio.run(server.site_contact(["https://www.hedinautomotive.be/a"]))
+    assert c == {"address": "Ergens"}
+    c = asyncio.run(server.site_contact(["https://www.hedinautomotive.be/b"]))
+    assert "has no location" in c["contact_note"]
+    assert "no car page" in asyncio.run(server.site_contact([]))["contact_note"]
