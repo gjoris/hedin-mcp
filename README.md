@@ -111,6 +111,9 @@ uv run python scripts/smoke_stdio.py   # live: used EVs near a postcode (default
 - The car page layout (location block, service-package table) is parsed with regular
   expressions.
 - Equipment flags depend on how complete the dealer's options list is.
+- The dealer's fuel field is sometimes wrong (e.g. a Sprinter "317 CDI" listed as electric). Such
+  cars get a `fuel_warning` and are left out of `fuel=elektrisch` searches
+  (`fuel_mismatch_skipped` counts them).
 
 ## Licence
 
