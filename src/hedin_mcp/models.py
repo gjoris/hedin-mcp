@@ -102,3 +102,76 @@ def battery_rule(doc: dict[str, Any]) -> Battery | None:
             continue
         return r
     return None
+
+
+MB_EQA_PRESS = "https://media.mercedes-benz.com/en/article/3ba19c89-566c-45ae-aba7-971d5ed2362d"
+MB_EQA_FL_PRESS = "https://media.mercedes-benz.com/en/press-kit/03bfa653-4706-4f1b-8f59-6e7c4cf12eaa"
+MB_EQB_PRESS = "https://media.mbusa.com/news/the-new-eqb-family-size-electric-mobility"
+MB_EQC_ADAC = "https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/mercedes-benz/eqc/293/294016/"
+MB_EQE_SUV_US = "https://media.mbusa.com/news/the-new-eqe-suv-high-tech-and-luxury-meet-versatility"
+MB_EQE_EQS_UK = "https://mercedes-benz-media.co.uk/assets/applications/original/49416-eqs-saloon-my806-update-450-4matic-sr-24-04-2506-27-v1-27-06-25-online.pdf"
+MB_ESPRINTER_2 = "https://media.mercedes-benz.com/en/article/9249ae2e-6b74-4ca8-a01b-14e7ef863401"
+SMART_1_UK = "https://uk.smart.com/en/models/hashtag-one/specifications/"
+SMART_1_AUTOGIDS = "https://www.autogids.be/autonieuws/markt/prijs-elektrische-smart-1-in-belgie.html"
+SMART_3_DE = "https://s7.future.smart.com/is/content/smarteurope/smart/smart-dam/digital/website/documents/de/de/downloads/smart-hashtag-3-Line-Overview-DE.pdf"
+FIREFLY_TEST = "https://drivolution.be/nl/nieuws/test-review-drivolution-nio-firefly"
+TOYOTA_BZ4X_BE = "https://nl.toyota.be/content/dam/toyota/nmsc/belgium/local-assets/brochures/2026/Toyota_BZ4X_092025_BNL.pdf"
+TOYOTA_URBAN_CRUISER_DE = "https://scene7.toyota.eu/is/content/toyotaeurope/toyota/nmsc/germany/broschueren-preislisten/preislisten/preisliste_urban-cruiser.pdf"
+TOYOTA_CHR_PLUS_BE = "https://fr.toyota.be/content/dam/toyota/nmsc/belgium/local-assets/brochures/2026/Toyota_CHR+_122025_BFR.pdf"
+XPENG_BE = "https://store.xpeng.com/be/configurator/"
+NIO_EL6_BE = "https://cdn.uc.assets.prezly.com/3f4de8f7-3fea-40d9-ad12-73b8c58a072c/-/inline/no/Liste%20de%20Prix%20EL6%20BE.pdf"
+NIO_ET5_BE = "https://s3.eu-central-1.amazonaws.com/hedinautomotive-nl/69ff9146-c3b1-4059-a97f-ede35877e6e6/1775737627/pricelist.pdf"
+
+
+@dataclass(frozen=True)
+class HeatPump:
+    brand: str
+    pattern: str
+    status: str  # "standard" or "not fitted"
+    source: str
+    year_from: int = 0
+    year_to: int = 0
+
+
+# fmt: off
+HEAT_PUMPS = [
+    HeatPump("mercedes-benz", r"^eqa\b", "standard", MB_EQA_PRESS, 0, 2023),
+    HeatPump("mercedes-benz", r"^eqa\b", "standard", MB_EQA_FL_PRESS, 2024),
+    HeatPump("mercedes-benz", r"^eqb\b", "standard", MB_EQB_PRESS, 0, 2023),
+    HeatPump("mercedes-benz", r"^eqb\b", "standard", MB_EQB_FL, 2024),
+    HeatPump("mercedes-benz", r"^eqc\b", "standard", MB_EQC_ADAC),
+    HeatPump("mercedes-benz", r"^cla (200|250\+|350)\b", "standard", MB_CLA, 2025),
+    HeatPump("mercedes-benz", r"^glc 400 4matic", "standard", MB_GLC, 2025),
+    HeatPump("mercedes-benz", r"^glb\b", "standard", MB_GLB, 2026),
+    HeatPump("mercedes-benz", r"^eqe\b.*\bsuv\b|^eqe suv\b", "standard", MB_EQE_SUV_US),
+    HeatPump("mercedes-benz", r"^eqs\b.*\bsuv\b|^eqs suv\b", "standard", MB_EQS_SUV_BE, 2024),
+    HeatPump("mercedes-benz", r"^eq[es]\b", "standard", MB_EQE_EQS_UK, 2024),
+    HeatPump("mercedes-benz", r"^esprinter\b", "standard", MB_ESPRINTER_2, 2024),
+    HeatPump("smart", r"^#[135] .*\b(premium|brabus|pulse)\b", "standard", SMART_1_UK),
+    HeatPump("smart", r"^#[13] .*\bpro\+", "not fitted", SMART_1_AUTOGIDS),
+    HeatPump("smart", r"^#3 .*\b(pure|pro)\b", "not fitted", SMART_3_DE),
+    HeatPump("smart", r"^#1 .*\b(pure|pro)\b", "not fitted", SMART_1_UK),
+    HeatPump("smart", r"^#5 .*\bpro\b", "not fitted", SMART_5_UK),
+    HeatPump("firefly", r"^firefly\b", "not fitted", FIREFLY_TEST),
+    HeatPump("toyota", r"^bz4x\b", "standard", TOYOTA_BZ4X_EU, 2022, 2024),
+    HeatPump("toyota", r"^bz4x\b", "standard", TOYOTA_BZ4X_BE, 2025),
+    HeatPump("toyota", r"^urban cruiser\b", "standard", TOYOTA_URBAN_CRUISER_DE, 2024),
+    HeatPump("toyota", r"^c hr\+", "standard", TOYOTA_CHR_PLUS_BE, 2025),
+    HeatPump("xpeng", r"^(g6|g9|p7\+?)\b|^p7\+", "standard", XPENG_BE, 2024),
+    HeatPump("nio", r"^el6\b", "standard", NIO_EL6_BE, 2025),
+    HeatPump("nio", r"^et5 touring\b", "standard", NIO_ET5_BE, 2025),
+    HeatPump("byd", r"^seal\b", "standard", BYD_SEAL_BE),
+    HeatPump("lotus", r"^eletre\b", "standard", LOTUS_ELETRE),
+    HeatPump("lotus", r"^emeya\b", "standard", LOTUS_EMEYA),
+]
+# fmt: on
+
+
+def heat_pump_rule(doc: dict[str, Any]) -> HeatPump | None:
+    brand = norm(doc.get("brand"))
+    text = model_text(doc)
+    year = _year(doc)
+    for r in HEAT_PUMPS:
+        if norm(r.brand) == brand and re.search(r.pattern, text) and _in_years(year, r.year_from, r.year_to):
+            return r
+    return None
