@@ -15,6 +15,14 @@ Feature: Search the Hedin stock
     And "48683674" is not in the results
     And "64882335" is not in the results
 
+  Scenario: A combustion car listed as electric is left out of electric searches
+    Given car "64882335" is a "317 CDI PANEL VAN L2 RWD PRO" listed as electric
+    When I search with condition=all, vehicle_type=all, fuel=elektrisch
+    Then "64882335" is not in the results
+    And the result counts 1 car with a fuel mismatch
+    When I search with condition=all, vehicle_type=all
+    Then "64882335" has a fuel warning
+
   Scenario: Vans are only returned when asked for
     When I search with condition=all, vehicle_type=commercial
     Then the site was asked to filter "attributes.voertuigsoort:=[`Bedrijf`,`Vrachtwagen`]"

@@ -48,6 +48,12 @@ def no_price(site, code):
     next(d for d in site.docs if d["code"] == code)["price"] = 0
 
 
+@given(parsers.parse('car "{code}" is a "{version}" listed as electric'))
+def combustion_as_ev(site, code, version):
+    d = next(d for d in site.docs if d["code"] == code)
+    d["type"], d["fuel"] = version, "Elektrisch"
+
+
 @given(parsers.parse('the stock search fails with "{message}"'))
 def search_fails(site, message):
     site.fail_search = message
@@ -246,6 +252,17 @@ def by_price(ctx):
 @then("no car has a distance")
 def no_distance(ctx):
     assert all("distance_km" not in c for c in _cars(ctx))
+
+
+@then(parsers.parse("the result counts {n:d} car with a fuel mismatch"))
+def fuel_mismatch(ctx, n):
+    assert ctx["result"]["fuel_mismatch_skipped"] == n
+
+
+@then(parsers.parse('"{car}" has a fuel warning'))
+def fuel_warning(ctx, car):
+    c = next(c for c in _cars(ctx) if c["id"] == car)
+    assert "CDI" in c["fuel_warning"]
 
 
 @then("the result says it was truncated")
