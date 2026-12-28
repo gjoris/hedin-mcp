@@ -76,7 +76,8 @@ Other MCP clients: run `uv run --directory /path/to/hedin-mcp hedin-mcp` over st
 
 ## Politeness and caching
 
-- One request at a time, at least 1 s apart (`HEDIN_MIN_INTERVAL_S`, minimum 1).
+- One request at a time, at least 1 s apart (`HEDIN_MIN_INTERVAL_S`, minimum 1). A network error
+  or a 5xx is retried once after 2 s; 4xx answers are not retried.
 - Responses are cached in memory and on disk for 15 minutes (`HEDIN_CACHE_TTL_S`); the search
   config for a day. When the site fails, a cached copy up to a day old is used
   (`HEDIN_STALE_MAX_S`). The disk cache lives in `$XDG_CACHE_HOME/hedin-mcp` or
