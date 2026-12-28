@@ -170,6 +170,11 @@ def asked_text(site, q):
     assert p["q"] == q and p["query_by"] == "model,type,full_name" and p["num_typos"] == "0"
 
 
+@then(parsers.parse('every car is a "{kind}" vehicle'))
+def every_kind(ctx, kind):
+    assert _cars(ctx) and all(c["vehicle_type"] == kind for c in _cars(ctx))
+
+
 @then(parsers.parse('every car is a "{model}"'))
 def every_model(ctx, model):
     assert all(c["model"].startswith(model) for c in _cars(ctx))
