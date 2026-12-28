@@ -13,6 +13,7 @@ Feature: Details of one car
     And the dealer is "Mercedes-Benz Hedin Automotive Sint-Niklaas" at "Industriepark-Noord 2, 9100 Sint-Niklaas", phone "+32 3 777 99 99"
     And the availability is "available"
     And the battery state of health is 97 percent
+    And the battery has 66.5 kWh usable from a model rule
     And the car's page was read
 
   Scenario: A car can be asked for by its URL

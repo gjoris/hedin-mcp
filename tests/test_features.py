@@ -313,6 +313,12 @@ def soh(ctx, pct):
     assert ctx["car"]["battery"]["state_of_health_pct"] == pct
 
 
+@then(parsers.parse("the battery has {kwh:g} kWh {kind} from a model rule"))
+def battery_rule(ctx, kwh, kind):
+    b = ctx["car"]["battery"]
+    assert (b["capacity_kwh"], b["capacity_kind"]) == (kwh, kind) and b["capacity_source"].startswith("model rule: https://")
+
+
 @then("the car's page was read")
 def page_read(ctx):
     assert ctx["car"]["page_read"] is True
