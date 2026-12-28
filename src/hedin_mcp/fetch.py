@@ -24,6 +24,7 @@ MIN_INTERVAL_S = max(1.0, float(os.environ.get("HEDIN_MIN_INTERVAL_S", "1.0")))
 CACHE_TTL_S = float(os.environ.get("HEDIN_CACHE_TTL_S", "900"))
 # How old a cached response may be when the site fails (network error, 403/429, 5xx).
 STALE_MAX_S = float(os.environ.get("HEDIN_STALE_MAX_S", "86400"))
+RETRY_WAIT_S = 2.0  # one retry after a network error or a 5xx
 MAX_BYTES = 15 * 1024 * 1024  # a detail page is ~0.5 MB, a 250-car search ~2 MB
 MAX_CACHE_ENTRIES = 300
 
@@ -32,6 +33,10 @@ _DEFAULT = object()
 
 class FetchError(RuntimeError):
     pass
+
+
+class _Transient(Exception):
+    """A failure worth one retry (network error or 5xx)."""
 
 
 def default_cache_dir() -> Path | None:
@@ -157,6 +162,16 @@ class Fetcher:
             return text
 
     async def _download(self, url: httpx.URL, key: str, headers: dict[str, str]) -> str:
+        try:
+            return await self._download_once(url, key, headers)
+        except _Transient:
+            await asyncio.sleep(RETRY_WAIT_S)
+        try:
+            return await self._download_once(url, key, headers)
+        except _Transient as e:
+            raise FetchError(str(e)) from None
+
+    async def _download_once(self, url: httpx.URL, key: str, headers: dict[str, str]) -> str:
         wait = MIN_INTERVAL_S - (time.monotonic() - self._last)
         if wait > 0:
             await asyncio.sleep(wait)
@@ -174,13 +189,15 @@ class Fetcher:
                             raise FetchError(f"response too large for {key}")
                     encoding = resp.encoding or "utf-8"
         except httpx.HTTPError as e:
-            raise FetchError(f"network error for {key}: {e}") from None
+            raise _Transient(f"network error for {key}: {type(e).__name__} {e}".rstrip()) from None
         finally:
             self._last = time.monotonic()
         if status in (404, 410):
             raise FetchError(f"not found: {key}")
         if status in (401, 403, 429):
             raise FetchError(f"HTTP {status} for {key}: the site is rate-limiting, blocking or rotated its key")
+        if status >= 500:
+            raise _Transient(f"HTTP {status} for {key}")
         if status != 200:
             raise FetchError(f"HTTP {status} for {key}")
         return bytes(body).decode(encoding, errors="replace")
