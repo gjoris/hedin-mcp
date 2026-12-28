@@ -29,6 +29,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
 }
 
 STATES = {"Occasion": "used", "Nieuw": "new"}
+VEHICLE_TYPES = {"Auto": "car", "Bedrijf": "commercial", "Vrachtwagen": "commercial"}
 
 
 # ----------------------------------------------------------------- helpers
@@ -272,6 +273,7 @@ def summary(doc: dict[str, Any]) -> dict[str, Any]:
         "year": _positive(a.get("bouwjaar")),
         "first_registration": _date(a.get("datum_deel_1")),
         "km": _int(a.get("tellerstand")),
+        "vehicle_type": VEHICLE_TYPES.get(str(a.get("voertuigsoort")), str(a.get("voertuigsoort") or "").lower() or None),
         "body": doc.get("bodywork"),
         "transmission": a.get("transmissie"),
         "color": a.get("basiskleur"),
