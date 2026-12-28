@@ -50,12 +50,16 @@ def _get(doc: dict[str, Any], field: str) -> Any:
 
 def matches(doc: dict[str, Any], filter_by: str) -> bool:
     for clause in filter(None, (c.strip() for c in filter_by.split("&&"))):
-        m = re.fullmatch(r"([\w.]+):(:?=|>=|<=)\s*(`[^`]*`|\S+)", clause)
+        m = re.fullmatch(r"([\w.]+):(:?=|>=|<=)\s*(\[[^\]]*\]|`[^`]*`|\S+)", clause)
         assert m, f"fake site cannot parse clause {clause!r}"
         field, op, raw = m.groups()
         value = raw.strip("`")
         have = _get(doc, field)
-        if op == "=" or op == ":=":
+        if raw.startswith("["):
+            options = [v.strip().strip("`").lower() for v in raw[1:-1].split(",")]
+            if str(have).lower() not in options:
+                return False
+        elif op == "=" or op == ":=":
             if str(have).lower() != value.lower():
                 return False
         elif op == ">=" and not (have is not None and have >= int(value)):

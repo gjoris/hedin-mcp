@@ -19,7 +19,7 @@ Feature: Find the site's search key
     Given the overview page has a key the search refuses
     When I search with fuel=elektrisch
     Then the search tried the page's key, then the built-in key
-    And 14 cars are found
+    And 13 cars are found
 
   Scenario: A refused built-in key is an error
     Given the overview page fails
