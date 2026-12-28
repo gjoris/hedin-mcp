@@ -32,7 +32,7 @@ downloaded is parsed as JSON or HTML text only.
 | --- | --- |
 | `search_cars` | Filters: `condition` (`used` default, `new`, `all`), `brand`, `model`, `fuel` (`elektrisch`, `benzine`, `diesel`, `hybride`, `overig`), `price_min`/`price_max`, `year_min`/`year_max`, `km_max`, `vehicle_type` (`car` default, `commercial`, `van`, `truck`, `all`), `postcode` + `radius_km`, `include_central_stock`, `heat_pump`, `tow_hitch`, `camera_360`, `include_reserved`, `limit`. Returns price, year, km, battery (kWh, state of health, range), equipment flags, availability, the site and `distance_km`. |
 | `get_car` | One car by id (`96005594`) or URL: full options list, flags `heat_pump`, `tow_hitch` (`fitted`, `prepared`, `accessory`), `camera_360` with the line that triggered them, battery, warranty from the service packages (e.g. "2 jaar Certified garantie"), reservation status, the site's name, address and phone, VIN. |
-| `list_dealers` | The Hedin sites with cars in stock, their place, approximate coordinates and car counts (all / used / new / electric). |
+| `list_dealers` | The Hedin sites with cars in stock, their place, approximate coordinates and car counts (all / used / new / electric). With `with_contact=true` it reads one car page per site (up to three if a page fails; cached for a week) for the address, phone and coordinates of the address's postcode. |
 
 Condition, brand, fuel, price, year, mileage and vehicle type go to the index as filters; `model` is a text
 search in the index, re-checked locally (every word must be in the model or version, so `EQA`
