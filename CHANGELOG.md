@@ -6,6 +6,10 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-28
+
+First stable release.
+
 ### Added
 
 - `search_cars` over the whole Hedin Automotive Belgium stock: condition (used/new/all), brand,
@@ -26,4 +30,5 @@ All notable changes are listed here. The format follows
 - A title highlight cut off by the site is marked with … (#5).
 - Combustion cars listed as electric get a `fuel_warning` and are left out of EV searches (#19).
 
-[Unreleased]: https://github.com/gjoris/hedin-mcp/commits/main
+[Unreleased]: https://github.com/gjoris/hedin-mcp/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/gjoris/hedin-mcp/releases/tag/v1.0.0
