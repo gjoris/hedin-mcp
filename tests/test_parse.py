@@ -292,3 +292,13 @@ def test_detail_without_a_page(stock):
 def test_detail_with_unknown_postcode_and_no_created():
     d = parse.detail(doc(), {"postcode": "0000", "dealer": "Y"})
     assert d["location"]["dealer"] == "Y" and "lat" not in d["location"] and "listed_since" not in d
+
+
+def test_a_highlight_cut_off_by_the_site_is_marked(stock):
+    tags = parse.title_tags(stock["34707406"])  # version text cut at 255 characters
+    assert tags[-1] == "Park…" and "Navigatie" in tags
+
+
+def test_a_short_title_is_not_marked():
+    assert parse.title_tags({"type": "250 | Parkeer Pack"}) == ["Parkeer Pack"]
+    assert parse.title_tags({"type": "x" * 260 + " | Navigatie |"}) == ["Navigatie"]
