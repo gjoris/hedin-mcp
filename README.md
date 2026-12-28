@@ -37,7 +37,8 @@ downloaded is parsed as JSON or HTML text only.
 Condition, brand, fuel, price, year and mileage go to the index as filters; `model` is a text
 search in the index, re-checked locally (every word must be in the model or version, so `EQA`
 matches "EQA 250+" and `#3` matches "#3 Pro"). Radius and equipment filters are applied
-locally.
+locally. A few cars have no price ("price on request", `price_eur: null`); a price filter leaves
+them out.
 
 Example: used EVs within 50 km of 2800 Mechelen (28 Dec 2026): 83 cars, ten of them under
 € 35,000, e.g. a Mercedes-Benz EQC 400 4MATIC AMG Line (2020, 81,869 km, heat pump, 360° camera,
