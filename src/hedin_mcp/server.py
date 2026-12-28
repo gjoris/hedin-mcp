@@ -230,6 +230,7 @@ async def search_cars(
 
     out = []
     seen = set()
+    mismatched = 0
     for d in docs:
         if model and model.strip() and not model_matches(model, d):
             continue
@@ -237,6 +238,9 @@ async def search_cars(
         if not c["id"] or c["id"] in seen:
             continue
         seen.add(c["id"])
+        if fuel_v == "Elektrisch" and c.get("fuel_warning"):
+            mismatched += 1
+            continue
         if not include_reserved and c["availability"]["reserved"]:
             continue
         if heat_pump and not _wants(c["heat_pump"], "heat_pump"):
@@ -269,6 +273,9 @@ async def search_cars(
         "source": parse.OVERVIEW_URL,
         "price_note": "Hedin price incl. VAT (or margin scheme, see 'vat').",
     }
+    if mismatched:
+        result["fuel_mismatch_skipped"] = mismatched
+        result["fuel_note"] = "cars listed as electric whose version names a combustion engine were left out"
     if truncated:
         result["truncated"] = f"read {len(docs)} of {found} matches ({MAX_PAGES} pages); add filters"
     if origin:
