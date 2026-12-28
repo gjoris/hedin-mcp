@@ -43,6 +43,11 @@ def page_limit(monkeypatch, n):
     monkeypatch.setattr(server, "MAX_PAGES", n)
 
 
+@given(parsers.parse('car "{code}" has no price'))
+def no_price(site, code):
+    next(d for d in site.docs if d["code"] == code)["price"] = 0
+
+
 @given(parsers.parse('the stock search fails with "{message}"'))
 def search_fails(site, message):
     site.fail_search = message
@@ -194,6 +199,12 @@ def returned(ctx, n):
 def central_last(ctx, car):
     assert _ids(ctx)[-1] == car and _cars(ctx)[-1]["distance_km"] is None
     assert _cars(ctx)[-1]["location"]["central_stock"]
+
+
+@then(parsers.parse('"{car}" is in the results without a price'))
+def in_results_no_price(ctx, car):
+    c = next(c for c in _cars(ctx) if c["id"] == car)
+    assert c["price_eur"] is None
 
 
 @then(parsers.parse('"{car}" is in the results'))
