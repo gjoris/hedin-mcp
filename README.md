@@ -120,6 +120,12 @@ Actions and opens an issue ("Live canary failed") when the site's structure chan
   cars get a `fuel_warning` and are left out of `fuel=elektrisch` searches
   (`fuel_mismatch_skipped` counts them).
 
+## Contributing and releases
+
+See [CONTRIBUTING.md](CONTRIBUTING.md): TDD/BDD with a 100% coverage gate, Conventional
+Commits, one issue per pull request, and releases from version tags (`vX.Y.Z`) that publish a
+GitHub release with the wheel and sdist. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
 ## Licence
 
 [MIT](LICENSE). Not affiliated with Hedin Automotive. Postcode coordinates come from
